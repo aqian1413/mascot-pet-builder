@@ -2,20 +2,22 @@
 
 ![奶蛙转身、换位、烟花，噜噜后仰摔倒、起身欢笑和羊年红包](newyear2027/preview.gif)
 
-**[看奶蛙演示](newyear2027/Demo.mp4)　｜　[看噜噜演示](newyear2027/Lulu.mp4)　｜　[下载 Windows 双形态安装包](https://github.com/aqian1413/mascot-pet-builder/raw/refs/heads/main/newyear2027/MascotPet-2027-Setup.exe)**
+**[看奶蛙演示](newyear2027/Demo.mp4)　｜　[看噜噜提亮版演示](newyear2027/Lulu.mp4)　｜　[下载 Windows 双形态双配乐版](https://github.com/aqian1413/mascot-pet-builder/releases/download/v2027.2.0/MascotPet-2027-DualBGM-Setup.exe)**
 
 四只小家伙一转身，手里的蜡烛拼成了 **2072**。粉帽和红帽赶紧换位。奶蛙往前一扑，爬起来直接站到第四位。换成噜噜，粉帽往后一倒，扶稳蜡烛再起身，四只一起蹦起来笑。数字终于排成 **2027**，烟花从桌面升起。
 
 右键任意角色，选择 **切换形态 → 奶蛙 / 噜噜**。两种形态共用一个安装包。上方动图是加速节选，两段完整演示均为程序在渐变背景上渲染的 30 秒有声预览，实际桌面背景透明。演示结尾的红包由用户手动触发。
 
+新版已提亮噜噜的开场和剧情画面。右键选择 **切换背景音乐**，即可在两首曲目之间切换。上方安装包链接指向 [v2027.2.0](https://github.com/aqian1413/mascot-pet-builder/releases/tag/v2027.2.0)，仓库目录中的旧版安装包仅含原配乐。
+
 ## 安装部署教程
 
 可直接使用上方的安装包链接，也可将以下步骤交给具备本地文件操作权限的自动化工具执行。
 
-1. 在 Windows 上将 [安装包](newyear2027/MascotPet-2027-Setup.exe) 下载到本地。若文件保存在默认下载目录，可在 PowerShell 中运行以下命令。使用其他目录时，请替换文件路径。
+1. 在 Windows 上将 [安装包](https://github.com/aqian1413/mascot-pet-builder/releases/download/v2027.2.0/MascotPet-2027-DualBGM-Setup.exe) 下载到本地。若文件保存在默认下载目录，可在 PowerShell 中运行以下命令。使用其他目录时，请替换文件路径。
 
    ```powershell
-   Get-FileHash -LiteralPath "$HOME\Downloads\MascotPet-2027-Setup.exe" -Algorithm SHA256
+   Get-FileHash -LiteralPath "$HOME\Downloads\MascotPet-2027-DualBGM-Setup.exe" -Algorithm SHA256
    ```
 
 2. 将输出中的 `Hash` 与下方校验值逐位核对。若不一致，请停止安装并检查文件来源和版本。
@@ -25,7 +27,7 @@
 安装包 SHA-256
 
 ```text
-0B9E324EB3396846B87F0EA1A132D76D6DB63F81ED42465C947A7A7288F5870C
+3CF45368004D83CD818D5A567ACA6BF3E40CF9C767FADA02FEA5799EFD1E9BAD
 ```
 
 ## 怎么玩
@@ -33,7 +35,8 @@
 | 操作 | 效果 |
 | --- | --- |
 | 右键「切换形态」 | 在奶蛙和噜噜之间切换，保留摆放位置和音乐状态。程序每次启动默认显示奶蛙 |
-| 右键「关闭 BGM」或「开启 BGM」 | 控制默认循环的原创器乐，不修改系统音量 |
+| 右键「切换背景音乐」 | 可选原版跨年配乐或《吕布骑电瓶车（通透小曲）》。播放时切换会从新曲开头播放 |
+| 右键「关闭 BGM」或「开启 BGM」 | 关闭后仍可选曲，重新开启时循环播放已选曲目。每次启动默认播放原版配乐 |
 | 左键双击任意奶蛙，或右键选择「拜年红包」 | 四只依次鞠躬、跳起送福，福字红包翻转飘落，依次送出「羊年大吉」「喜气洋洋」「三阳开泰」「羊年纳福」。只有动画，不涉及支付 |
 | 右键选择「再放一次烟花」 | 主屏幕再次升起烟花，粒子层允许鼠标穿透 |
 | 右键选择「重播跨年动画」或「重看换位摔跤」 | 从开场或换位前重新播放 |
@@ -48,11 +51,11 @@
 
 ## 源码与素材
 
-[查看 Windows 源码和构建脚本](newyear2027/src)。在安装了 .NET Framework 4.8 的 64 位 Windows 中，进入该目录并运行 `build.cmd`，即可生成程序和安装包。执行 `MascotPet.exe --preview demo` 或 `MascotPet.exe --lulu-preview demo-lulu` 可分别输出两套演示 PNG 序列。
+[查看 Windows 源码和构建脚本](newyear2027/src)。在安装了 .NET Framework 4.8 的 64 位 Windows 中，在该目录中准备好第二首配乐 `Ride.wav`（使用有权使用的 44.1 kHz、16 位 PCM 立体声音频，仓库不单独提供该音频文件），然后运行 `build.cmd`，即可生成程序和安装包。执行 `MascotPet.exe --preview demo` 或 `MascotPet.exe --lulu-preview demo-lulu` 可分别输出两套演示 PNG 序列。
 
 - 奶蛙和噜噜各有独立的透明动画序列，来自两段 960×720、24 fps 参考片。程序从揭开遮挡后开始播放。两种形态的剧情时机不同，中途切换会跳到对应时间点，右键「重播跨年动画」可看完整过程。
 - [噜噜模型](newyear2027/src/Lulu.glb) 是依据正面图像重建的 2.5D 纹理网格，每只角色都有根节点、躯干和头部关节。适合正面查看，不包含完整背面。待机、眨眼与鞠躬使用预渲染素材。剧情使用原片抠出的帧。安装包无需 3D 建模软件。
-- [立体红包](https://github.com/microsoft/fluentui-emoji/tree/main/assets/Red%20envelope) 来自 Microsoft Fluent Emoji，见 [MIT 许可](newyear2027/src/LICENSE-Fluent.txt)。烟花、红包轨迹和祝福语由程序绘制。配乐由 Sound 生成，未使用原视频音乐。
+- [立体红包](https://github.com/microsoft/fluentui-emoji/tree/main/assets/Red%20envelope) 来自 Microsoft Fluent Emoji，见 [MIT 许可](newyear2027/src/LICENSE-Fluent.txt)。烟花、红包轨迹和祝福语由程序绘制。原版配乐由 Sound 生成。第二首配乐为 DJ阿楠《吕布骑电瓶车（通透小曲）》，音乐权利归相应权利人所有。
 - 角色与动画素材不适用下方方法论文档的许可，转载或商用前请自行确认素材授权。
 
 ## 原项目 · mascot-pet-builder

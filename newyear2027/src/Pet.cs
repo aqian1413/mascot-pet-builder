@@ -49,9 +49,20 @@ class Pet {
  static int Frame(double t){return isLulu?Math.Max(26,Math.Min(383,(int)(24*t))):Math.Max(26,Math.Min(373,(int)(24*t)));}
  static double Fire {get{return isLulu?16.0:15.58;}}
  static double End {get{return Fire+6.92;}}
+ // Lift midtones while keeping the flame and eye highlights below clipping.
+ static byte[] LuluLight(int frame){
+  double back=Clamp((80-frame)/30.0);
+  var levels=new byte[256];
+  for(int i=0;i<256;i++){
+   double v=i/255.0;
+   levels[i]=(byte)Math.Round(255*(v+(.61+.25*back)*v*(1-v)));
+  }
+  return levels;
+ }
  static unsafe Bitmap HD(int frame){
   string k=frame.ToString();
   Bitmap photo=Asset(k,".jpg");
+  byte[] light=isLulu?LuluLight(frame):null;
   using(var matte=Asset(k)){
    var bounds=new Rectangle(0,0,photo.Width,photo.Height);
    var rgb=photo.LockBits(bounds,ImageLockMode.ReadWrite,PixelFormat.Format32bppArgb);
@@ -59,16 +70,32 @@ class Pet {
    for(int y=0;y<bounds.Height;y++){
     byte* row=(byte*)rgb.Scan0+y*rgb.Stride;
     byte* alpha=(byte*)mask.Scan0+y*mask.Stride;
-    for(int x=0;x<bounds.Width*4;x+=4)row[x+3]=alpha[x];
+    for(int x=0;x<bounds.Width*4;x+=4){
+     row[x+3]=alpha[x];
+     if(light==null||alpha[x]==0)continue;
+     row[x]=light[row[x]];
+     row[x+1]=light[row[x+1]];
+     row[x+2]=light[row[x+2]];
+    }
    }
    matte.UnlockBits(mask);photo.UnlockBits(rgb);
   }
   return photo;
  }
- static readonly System.Media.SoundPlayer music=new System.Media.SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream("Spring.wav"));
+ static readonly System.Media.SoundPlayer[] songs={
+  new System.Media.SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream("Spring.wav")),
+  new System.Media.SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream("Ride.wav"))
+ };
+ static int track;
  static bool playing;
+ static void SelectTrack(int next){
+  if(track==next)return;
+  if(playing)songs[track].Stop();
+  track=next;
+  if(playing)songs[track].PlayLooping();
+ }
  static void ToggleMusic(){
-  if(playing)music.Stop();else music.PlayLooping();
+  if(playing)songs[track].Stop();else songs[track].PlayLooping();
   playing=!playing;
  }
  static Bitmap lastImage;
@@ -273,6 +300,14 @@ class Pet {
   lulu.Click+=(s,e)=>SelectPet(true);
   forms.DropDownOpening+=(s,e)=>{frog.Checked=!isLulu;lulu.Checked=isLulu;};
   forms.DropDownItems.Add(frog);forms.DropDownItems.Add(lulu);menu.Items.Add(forms);
+  var tracks=new ToolStripMenuItem("切换背景音乐");
+  var spring=new ToolStripMenuItem("原版跨年配乐");
+  var ride=new ToolStripMenuItem("吕布骑电瓶车（通透小曲） - DJ阿楠");
+  spring.Click+=(s,e)=>SelectTrack(0);
+  ride.Click+=(s,e)=>SelectTrack(1);
+  tracks.DropDownItems.Add(spring);tracks.DropDownItems.Add(ride);
+  tracks.DropDownOpening+=(s,e)=>{spring.Checked=track==0;ride.Checked=track==1;};
+  menu.Items.Add(tracks);
   menu.Items.Add("再放一次烟花",null,(s,e)=>skyAt=clock.Elapsed.TotalSeconds);
   menu.Items.Add("重看换位摔跤",null,(s,e)=>{Play();paused=-227.0/24;skyAt=Fire+paused;});
   menu.Items.Add("重播跨年动画",null,(s,e)=>Play());
@@ -295,7 +330,7 @@ class Pet {
  }
  static void Tick(){
   double t=clock.Elapsed.TotalSeconds,gift=t-giftAt,fire=t-skyAt;
-  int opacity=90+(int)(165*Clamp((t-changedAt)/.19));
+  int opacity=isLulu?255:90+(int)(165*Clamp((t-changedAt)/.19));
   bool giving=gift>=0&&gift<5.35,story=t-paused<End&&!giving;if(pauseAt>=0&&!giving){paused+=t-pauseAt;skyAt+=t-pauseAt;pauseAt=-1;story=t-paused<End;}t-=paused;
   if(pauseAt>=0)fire=-1;bool effects=(fire>=0&&fire<6.95)||giving;
   timer.Interval=effects?32:story?33:40;
@@ -345,12 +380,20 @@ class Pet {
   stage=new Layer();sky=new Layer(true);Wire(stage,-1);
   for(int j=0;j<4;j++){pets[j]=new Layer();Wire(pets[j],j);}
   bool testing=args.Length==1&&args[0]=="--check";
-  music.Load();if(!testing)ToggleMusic();
-  Application.ApplicationExit+=(s,e)=>music.Dispose();
+  foreach(var song in songs)song.Load();
+  if(!testing)ToggleMusic();
+  Application.ApplicationExit+=(s,e)=>{foreach(var song in songs)song.Dispose();};
   Play();int count=0;
   timer.Tick+=(s,e)=>{
    if(testing){
     if(count==1||count==3){stage.ContextMenuStrip.Items[1].PerformClick();if(playing!=(count==1))throw new Exception("BGM");}
+    if(count==1||count==2||count==5||count==7){
+     int next=count==1||count==5?1:0;
+     var owner=count<5?stage:pets[count-5];
+     var list=(ToolStripMenuItem)owner.ContextMenuStrip.Items[3];
+     list.DropDownItems[next].PerformClick();
+     if(track!=next||playing!=(count<5))throw new Exception("Track");
+    }
     if(count==0){
      foreach(var layer in new Layer[]{stage,pets[0],pets[1],pets[2],pets[3]}){
       var forms=(ToolStripMenuItem)layer.ContextMenuStrip.Items[2];

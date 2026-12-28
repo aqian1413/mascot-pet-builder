@@ -39,23 +39,46 @@ class Pet {
  static ZipArchive art=new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("Art.zip"));
  static Dictionary<string,Bitmap> peers=new Dictionary<string,Bitmap>();
  static int[] order={1,2,4,3};
- static Bitmap Asset(string key){
-  using(var s=art.GetEntry(key+".png").Open())using(var ms=new MemoryStream()){
+ static Bitmap Asset(string key,string ext=".png"){
+  using(var s=art.GetEntry(key+ext).Open())using(var ms=new MemoryStream()){
    s.CopyTo(ms);ms.Position=0;using(var a=new Bitmap(ms))return new Bitmap(a);
   }
  }
  static Bitmap Surface(int w,int h){return new Bitmap(w,h,PixelFormat.Format32bppPArgb);}
  static float Clamp(double t){return (float)Math.Max(0,Math.Min(1,t));}
- static int Frame(double t){
-  int f=(int)(24*t);
-  if(f<320)return Math.Max(26,f);
-  if(f<360)return 280-(f-320)*54/40;
-  if(f<414)return 227+f-360;
-  return Math.Min(373,319+f-414);
+ static int Frame(double t){return isLulu?Math.Max(26,Math.Min(383,(int)(24*t))):Math.Max(26,Math.Min(373,(int)(24*t)));}
+ static double Fire {get{return isLulu?16.0:15.58;}}
+ static double End {get{return Fire+6.92;}}
+ static unsafe Bitmap HD(int frame){
+  string k=frame.ToString();
+  Bitmap photo=Asset(k,".jpg");
+  using(var matte=Asset(k)){
+   var bounds=new Rectangle(0,0,photo.Width,photo.Height);
+   var rgb=photo.LockBits(bounds,ImageLockMode.ReadWrite,PixelFormat.Format32bppArgb);
+   var mask=matte.LockBits(bounds,ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
+   for(int y=0;y<bounds.Height;y++){
+    byte* row=(byte*)rgb.Scan0+y*rgb.Stride;
+    byte* alpha=(byte*)mask.Scan0+y*mask.Stride;
+    for(int x=0;x<bounds.Width*4;x+=4)row[x+3]=alpha[x];
+   }
+   matte.UnlockBits(mask);photo.UnlockBits(rgb);
+  }
+  return photo;
  }
- const double Fire=19.5, End=26.4;
+ static readonly System.Media.SoundPlayer music=new System.Media.SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream("Spring.wav"));
+ static bool playing;
+ static void ToggleMusic(){
+  if(playing)music.Stop();else music.PlayLooping();
+  playing=!playing;
+ }
+ static Bitmap lastImage;
+ static int lastFrame=-1;
  static Bitmap Story(double t,float scale){
-  using(var a=Asset(Frame(t).ToString())){
+  if(isLulu)scale*=.84f;
+  int frame=Frame(t);
+  if(frame!=lastFrame){if(lastImage!=null)lastImage.Dispose();lastImage=HD(frame);lastFrame=frame;}
+  var a=lastImage;
+  {
    var b=Surface((int)(480*scale),(int)(360*scale));
    using(var g=Graphics.FromImage(b)){
     g.InterpolationMode=InterpolationMode.HighQualityBicubic;
@@ -68,7 +91,7 @@ class Pet {
       g.SetClip(path);
      }
     }
-    int lift=t>18.3?(int)(scale*2*(1+Math.Sin(t*14))):0;g.DrawImage(a,0,-lift,b.Width,b.Height+lift);
+    int lift=t>14.3&&!isLulu?(int)(scale*2*(1+Math.Sin(t*14))):0;g.DrawImage(a,0,-lift,b.Width,b.Height+lift);
    }
    return b;
   }
@@ -78,14 +101,39 @@ class Pet {
   if(p>.235)return 0;
   return p<.034?1:p<.067?2:p<.13?3:p<.182?2:1;
  }
- static void Packet(Graphics g,float x,float y,float size,float angle){
-  if(size<1)return;var state=g.Save();g.TranslateTransform(x,y);g.RotateTransform(angle);g.ScaleTransform(size/48,size/48);
-  using(var fill=new LinearGradientBrush(new Point(-25,-34),new Point(25,34),Color.FromArgb(255,65,40),Color.FromArgb(174,4,26))){
-   g.FillRectangle(fill,-24,-33,48,66);g.DrawRectangle(Pens.Gold,-22,-31,44,62);
+ static Bitmap packet=Asset("gift");
+ static string[] wishes={"羊年大吉","喜气洋洋","三阳开泰","羊年纳福"};
+ static int wish=-1;
+ static void Packet(Graphics g,float x,float y,float size,float angle,float turn=0){
+  if(size<2)return;
+  var state=g.Save();g.TranslateTransform(x,y);g.RotateTransform(angle);
+  float w=size*(.18f+.82f*Math.Abs((float)Math.Cos(turn))),h=size*1.24f;
+  g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+  g.DrawImage(packet,-w/2+size*.025f,-h/2+size*.045f,w,h);
+  g.DrawImage(packet,-w/2,-h/2,w,h);
+  g.Restore(state);
+ }
+ static void Greeting(Graphics g,int w,int h,double gift){
+  if(gift<.62||gift>4.75)return;
+  float v=Clamp((gift-.62)/.55),fade=Clamp((4.75-gift)/.52);
+  float size=Math.Min(w*.083f,h*.137f),x=w*.5f,y=h*(.22f+.22f*(1-v)*(1-v)+.009f*(float)Math.Sin(gift*4));
+  var state=g.Save();
+  g.TranslateTransform(x,y);
+  float pop=Math.Max(.001f,fade*(1-(float)Math.Pow(1-v,3)+.14f*(float)Math.Sin(v*Math.PI)));
+  g.ScaleTransform(pop,pop);
+  float lift=Clamp((gift-1.06)/.65);lift=lift*lift*(3-2*lift);
+  using(var font=new Font("Microsoft YaHei",size*.42f,FontStyle.Bold,GraphicsUnit.Pixel))
+  using(var fmt=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
+  using(var gold=new LinearGradientBrush(new PointF(0,-size*1.3f),new PointF(0,-size*.74f),Color.LemonChiffon,Color.Gold)){
+   string text=wishes[Math.Max(0,wish)%wishes.Length];
+   float yy=-size*lift;
+   using(var outline=new GraphicsPath()){
+    outline.AddString(text,font.FontFamily,(int)FontStyle.Bold,font.Size,new PointF(0,yy),fmt);
+    using(var pen=new Pen(Color.Maroon,size*.046f)){pen.LineJoin=LineJoin.Round;g.DrawPath(pen,outline);}
+    g.FillPath(gold,outline);
+   }
   }
-  g.FillPie(Brushes.Firebrick,-24,-51,48,38,0,180);g.DrawArc(Pens.Gold,-24,-51,48,38,0,180);
-  g.FillEllipse(Brushes.Gold,-13,-12,26,26);
-  using(var font=new Font("Microsoft YaHei",16,FontStyle.Bold,GraphicsUnit.Pixel))g.DrawString("福",font,Brushes.DarkRed,-11,-10);
+  Packet(g,0,0,size,4*(float)Math.Sin(gift*3));
   g.Restore(state);
  }
  static Bitmap Friend(int j,double t,double gift,int height){
@@ -93,13 +141,14 @@ class Pet {
   float bow=phase>=0&&phase<.82?(float)Math.Pow(Math.Sin(phase*Math.PI/.82),2):0;
   float hop=phase>.82&&phase<1.34?(float)Math.Sin((phase-.82)*Math.PI/.52):0;
   int lid=bow>.55?3:Blink(j,t);
-  string key="p"+order[j]+lid;
+  int depth=(int)Math.Round(8*bow);
+  string key=isLulu&&depth>0?"b"+order[j]+depth:"p"+order[j]+lid;
   if(!peers.ContainsKey(key))peers[key]=Asset(key);
-  var a=peers[key];int w=(int)(height*a.Width/360.0);
+  var a=peers[key];int w=(int)(height*(double)a.Width/a.Height);
   var b=Surface(w,height*5/4);
   using(var g=Graphics.FromImage(b)){
    g.SmoothingMode=SmoothingMode.AntiAlias;g.InterpolationMode=InterpolationMode.HighQualityBicubic;
-   int h=(int)(height*(.994+.006*Math.Sin(t*2.3+j)-.16*bow));
+   int h=(int)(height*(.994+.006*Math.Sin(t*2.3+j)-(isLulu?.045:.16)*bow));
    int top=b.Height-h-(int)(hop*height*.11);
    g.DrawImage(a,0,top,w,h);
    if(phase>0&&phase<1.24){
@@ -147,26 +196,29 @@ class Pet {
     }
    }
   }
-  if(gift>=0&&gift<4.3){
-   for(int i=0;i<28;i++){
-    int j=i%4;float u=(float)(gift-1.01-.08*j-.17*(i/4));
-    if(u<0||u>2)continue;
-    float x=origins[j].X+(w*(.04f+.92f*((i*11)%28)/27)-origins[j].X)*Clamp(u*.92);
-    float y=origins[j].Y-(float)(Math.Min(origins[j].Y*.91,h*(.42+.08*(i%5)))*u*(2-u))+(h-origins[j].Y+70)*u*u*.25f;
-    Packet(g,x,y,Math.Min(55,w/30f)*Clamp(u*7),25*(float)Math.Sin(4*u+i));
+  if(gift>=0&&gift<5.35){
+   for(int i=0;i<36;i++){
+    int j=i%4;
+    float u=(float)((gift-.91-.085*j-.19*(i/4))/(2.12+.12*(i%5)));
+    if(u<=0||u>=1)continue;
+    float start=origins[j].X,sy=origins[j].Y;
+    float target=w*(.04f+.92f*((i*13)%36)/35);
+    float sweep=1-(float)Math.Pow(1-u,3);
+    float drift=(float)Math.Sin(u*7+i)*w*.029f*u;
+    float px=start+(target-start)*sweep+drift;
+    float apex=h*(.025f+.043f*(i%8));
+    float py=u<.42f?apex+(sy-apex)*(float)Math.Pow(1-u/.42f,2):apex+(h+120-apex)*(float)Math.Pow((u-.42)/.58,1.6);
+    float size=Math.Min(w/15f,h/8f)*(.37f+.135f*(i%5))*Clamp(u*10);
+    float tilt=26*(float)Math.Sin(u*7+i)+11*(float)Math.Cos(u*4+i);
+    for(int k=1;k<=4;k++){
+     float dx=px+size*.46f*(float)Math.Sin(i+k+u*12),dy=py-size*.2f*k;
+     g.FillEllipse(Brushes.Gold,dx,dy,k*.8f,k*.8f);
+    }
+    Packet(g,px,py,size,tilt,(float)(u*Math.PI*(2+i%3)));
    }
-   if(gift>.4&&gift<3.35){
-    var state=g.Save();g.TranslateTransform(w/2,h*.18f);
-    float s=Clamp((gift-.4)*4)*Clamp((3.35-gift)*4)*Math.Min(1,w/900f);s=Math.Max(.01f,s);g.ScaleTransform(s,s);
-    g.FillRectangle(Brushes.DarkRed,-156,-36,312,72);g.DrawRectangle(Pens.Gold,-152,-32,304,64);
-    using(var font=new Font("Microsoft YaHei",30,FontStyle.Bold,GraphicsUnit.Pixel))
-    using(var format=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center})
-     g.DrawString("新春大吉   福气满满",font,Brushes.Gold,new RectangleF(-155,-36,310,72),format);
-    g.Restore(state);
-   }
+   Greeting(g,w,h,gift);
   }
  }
-
  static Layer stage,sky;
  static Layer[] pets=new Layer[4];
  static Point[] anchors=new Point[4];
@@ -186,11 +238,41 @@ class Pet {
   ResetPositions();paused=0;pauseAt=-1;clock.Restart();giftAt=-100;skyAt=Fire;
  }
  static void Give(){
-  giftAt=clock.Elapsed.TotalSeconds;if(pauseAt<0&&giftAt-paused<End)pauseAt=giftAt;
+  wish=(wish+1)%wishes.Length;giftAt=clock.Elapsed.TotalSeconds;if(pauseAt<0&&giftAt-paused<End)pauseAt=giftAt;
+ }
+ static bool isLulu;
+ static double changedAt=-1;
+ static readonly bool hasLulu=Array.IndexOf(Assembly.GetExecutingAssembly().GetManifestResourceNames(),"Lulu.zip")>=0;
+ static void SelectPet(bool lulu){
+  if(lulu==isLulu||(lulu&&!hasLulu))return;
+  var next=new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream(lulu?"Lulu.zip":"Art.zip"));
+  foreach(var bitmap in peers.Values)bitmap.Dispose();
+  peers.Clear();
+  if(lastImage!=null)lastImage.Dispose();
+  lastImage=null;lastFrame=-1;
+  double oldFire=Fire;
+  art.Dispose();art=next;isLulu=lulu;
+  if(stage!=null){
+   changedAt=clock.Elapsed.TotalSeconds;
+   if(changedAt-paused<oldFire)skyAt+=Fire-oldFire;
+   if(!stage.Visible&&pauseAt<0&&changedAt-paused>=oldFire+6.92)paused=Math.Min(paused,changedAt-End);
+   Tick();
+  }
  }
  static void Wire(Layer a,int index){
   var menu=new ContextMenuStrip();
   menu.Items.Add("拜年红包",null,(s,e)=>Give());
+  var bgm=new ToolStripMenuItem("关闭 BGM");
+  bgm.Click+=(s,e)=>ToggleMusic();
+  menu.Opening+=(s,e)=>bgm.Text=playing?"关闭 BGM":"开启 BGM";
+  menu.Items.Add(bgm);
+  var forms=new ToolStripMenuItem("切换形态");
+  var frog=new ToolStripMenuItem("奶蛙");
+  var lulu=new ToolStripMenuItem(hasLulu?"噜噜":"噜噜（待接入）"){Enabled=hasLulu};
+  frog.Click+=(s,e)=>SelectPet(false);
+  lulu.Click+=(s,e)=>SelectPet(true);
+  forms.DropDownOpening+=(s,e)=>{frog.Checked=!isLulu;lulu.Checked=isLulu;};
+  forms.DropDownItems.Add(frog);forms.DropDownItems.Add(lulu);menu.Items.Add(forms);
   menu.Items.Add("再放一次烟花",null,(s,e)=>skyAt=clock.Elapsed.TotalSeconds);
   menu.Items.Add("重看换位摔跤",null,(s,e)=>{Play();paused=-227.0/24;skyAt=Fire+paused;});
   menu.Items.Add("重播跨年动画",null,(s,e)=>Play());
@@ -213,17 +295,18 @@ class Pet {
  }
  static void Tick(){
   double t=clock.Elapsed.TotalSeconds,gift=t-giftAt,fire=t-skyAt;
-  bool giving=gift>=0&&gift<4.3,story=t-paused<End&&!giving;if(pauseAt>=0&&!giving){paused+=t-pauseAt;skyAt+=t-pauseAt;pauseAt=-1;story=t-paused<End;}t-=paused;
+  int opacity=90+(int)(165*Clamp((t-changedAt)/.19));
+  bool giving=gift>=0&&gift<5.35,story=t-paused<End&&!giving;if(pauseAt>=0&&!giving){paused+=t-pauseAt;skyAt+=t-pauseAt;pauseAt=-1;story=t-paused<End;}t-=paused;
   if(pauseAt>=0)fire=-1;bool effects=(fire>=0&&fire<6.95)||giving;
   timer.Interval=effects?32:story?33:40;
   if(story){
    foreach(var a in pets)a.Hide();
    using(var b=Story(t,scale))
-    stage.PaintAt(b,new Point(desk.Left+(desk.Width-b.Width)/2,desk.Bottom-b.Height+(int)(30*scale)));
+    stage.PaintAt(b,new Point(desk.Left+(desk.Width-b.Width)/2,desk.Bottom-b.Height+(int)(30*scale)),opacity);
   }else{
    stage.Hide();
    for(int i=0;i<4;i++){
-    using(var b=Friend(i,t,gift,height))pets[i].PaintAt(b,new Point(anchors[i].X-b.Width/2,anchors[i].Y-b.Height));
+    using(var b=Friend(i,t,gift,height))pets[i].PaintAt(b,new Point(anchors[i].X-b.Width/2,anchors[i].Y-b.Height),opacity);
    }
   }
   if(effects){
@@ -236,32 +319,51 @@ class Pet {
  }
  static void Preview(string folder){
   Directory.CreateDirectory(folder);
-  for(int frame=0;frame<396;frame++){
-   double t=frame/12.0,gift=t-27.5;
-   using(var b=Surface(960,540))using(var g=Graphics.FromImage(b)){
-    using(var bg=new LinearGradientBrush(new Rectangle(0,0,960,540),Color.FromArgb(12,22,53),Color.FromArgb(84,33,64),66))g.FillRectangle(bg,0,0,960,540);
+  for(int frame=0;frame<720;frame++){
+   double t=frame/24.0,gift=t-23.4;
+   using(var b=Surface(1280,720))using(var g=Graphics.FromImage(b)){
+    using(var bg=new LinearGradientBrush(new Rectangle(0,0,1280,720),Color.FromArgb(12,22,53),Color.FromArgb(84,33,64),66))g.FillRectangle(bg,0,0,1280,720);
     var points=new Point[4];
-    for(int j=0;j<4;j++)points[j]=new Point(480+(int)((j-1.5)*137),408);
+    for(int j=0;j<4;j++)points[j]=new Point(640+(int)((j-1.5)*195),535);
     if(t<End){
-     using(var a=Story(t,1.4f))g.DrawImageUnscaled(a,(960-a.Width)/2,540-a.Height+42);
+     using(var a=Story(t,2f))g.DrawImageUnscaled(a,(1280-a.Width)/2,720-a.Height+60);
     }else for(int j=0;j<4;j++){
-     using(var a=Friend(j,t,gift,210))g.DrawImageUnscaled(a,points[j].X-a.Width/2,515-a.Height);
+     using(var a=Friend(j,t,gift,300))g.DrawImageUnscaled(a,points[j].X-a.Width/2,685-a.Height);
     }
-    Sky(g,960,540,t-Fire,gift,points);
+    Sky(g,1280,720,t-Fire,gift,points);
     b.Save(Path.Combine(folder,frame.ToString("000")+".png"),ImageFormat.Png);
    }
   }
  }
  [STAThread]static void Main(string[] args){
   SetProcessDPIAware();
-  if(args.Length==2&&args[0]=="--preview"){Preview(args[1]);return;}
+  if(args.Length==2&&(args[0]=="--preview"||args[0]=="--lulu-preview")){
+   if(args[0]=="--lulu-preview")SelectPet(true);
+   Preview(args[1]);return;
+  }
   Application.EnableVisualStyles();
   stage=new Layer();sky=new Layer(true);Wire(stage,-1);
   for(int j=0;j<4;j++){pets[j]=new Layer();Wire(pets[j],j);}
   bool testing=args.Length==1&&args[0]=="--check";
+  music.Load();if(!testing)ToggleMusic();
+  Application.ApplicationExit+=(s,e)=>music.Dispose();
   Play();int count=0;
   timer.Tick+=(s,e)=>{
    if(testing){
+    if(count==1||count==3){stage.ContextMenuStrip.Items[1].PerformClick();if(playing!=(count==1))throw new Exception("BGM");}
+    if(count==0){
+     foreach(var layer in new Layer[]{stage,pets[0],pets[1],pets[2],pets[3]}){
+      var forms=(ToolStripMenuItem)layer.ContextMenuStrip.Items[2];
+      if(forms.Text!="切换形态"||forms.DropDownItems[1].Enabled!=hasLulu)throw new Exception("Selector");
+      forms.DropDownItems[0].PerformClick();
+     }
+    }
+    if(count==1||count==4||count==9||count==12){
+     bool target=count==1||count==9;
+     var switcher=(ToolStripMenuItem)stage.ContextMenuStrip.Items[2];
+     switcher.DropDownItems[target?1:0].PerformClick();
+     if(isLulu!=target)throw new Exception("Form");
+    }
     if(count==2)skyAt=clock.Elapsed.TotalSeconds-1;
     if(count==5){stage.ContextMenuStrip.Items[0].PerformClick();if(giftAt<0)throw new Exception("Menu");giftAt-=1.25;}
     if(count==8){paused=-28;pauseAt=-1;giftAt=-100;}if(count==10){pets[2].CheckDoubleClick();if(giftAt<0)throw new Exception("Click");giftAt-=2.1;}if(count==13){Application.Exit();return;}

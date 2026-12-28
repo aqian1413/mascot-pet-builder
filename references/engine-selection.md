@@ -20,19 +20,19 @@
 | 引擎 | 仓库 | 简介 | 常驻/置顶 | 动画 | 换角色素材 | 平台 | 备注 |
 |---|---|---|---|---|---|---|---|
 | BongoCat | github.com/ayangweb/BongoCat | 键鼠互动桌宠，眼爪跟随鼠标键盘，Rust+Tauri | ✅ 透明置顶 | ✅ 键鼠动作帧 | ✅ 支持自换模型/皮肤 | Win/mac/Linux | 角色偏 2.5D，换人物后手势未必协调 |
-| VPet（虚拟桌宠模拟器） | github.com/LorisYounger/VPet | 养成型桌宠，摸头/提起/爬墙/投喂/说话，C# WPF，有工坊/MOD/插件 | ✅ 常驻置顶 | ✅ 动作完整 | ✅✅ MOD/工坊换角色 | Windows 为主 | 中文社区成熟，成品感最强 |
-| dsh-pet | github.com/PC2005-cloud/dsh-pet | 透明动画小桌宠，多开、大小位置可调，内置 DIY 素材链，可用 AI 视频/图片造素材 | ✅ 透明置顶多开 | ✅ 百余段透明动画 | ✅✅ 素材可导入/AI 生成 | 网页+桌面插件 | 素材自定义自由度最高 |
+| VPet（虚拟桌宠模拟器） | github.com/LorisYounger/VPet | 养成型桌宠，摸头/提起/爬墙/投喂/说话，C# WPF，有工坊/MOD/插件 | ✅ 常驻置顶 | ✅ 动作完整 | ✅ MOD/工坊换角色 | Windows 为主 | 提供中文社区与角色模组 |
+| dsh-pet | github.com/PC2005-cloud/dsh-pet | 透明动画小桌宠，多开、大小位置可调，内置 DIY 素材链，可用 AI 视频/图片造素材 | ✅ 透明置顶多开 | ✅ 百余段透明动画 | ✅ 素材可导入/AI 生成 | 网页+桌面插件 | 可导入自定义素材 |
 | OpenPets | github.com/OpenPetsHQ/openpets | 本地优先桌宠平台，反应映射可把状态绑到不同动画，插件 SDK | ✅ 常驻 | ✅ 状态动画可配 | ✅ 宠物包可自定义 | 跨平台 | 偏平台化，自建角色包有一定成本 |
 | Shijima-Qt | github.com/pixelomer/Shijima-Qt | Shimeji 桌宠运行器，C++/Qt6 | ✅ 走动/爬窗 | ✅ 经典帧动作 | ✅ 导入 Shimeji ZIP | 跨平台 | 仓库已 archived 停更 |
 | Shimeji 魔改 | github.com/a1098832322/shimeji | 基于 Shimeji-ee，Java，Win/Mac | ✅ 常驻 | ✅ 经典帧动作 | ✅ 替换 img 帧图集 | Win/Mac | 动作固定为爬窗/走路 |
-| GifEngine | github.com/SunqdXX/GifEngine | 桌面 GIF/WebP/视频挂件，透明、点击穿透、置顶或沉壁纸层 | ✅✅ 置顶/壁纸层可选 | ✅ 循环播素材 | ✅ 只播给定素材 | Win/mac/Linux | 不做角色行为，适合挂吉祥物动图与特效 |
+| GifEngine | github.com/SunqdXX/GifEngine | 桌面 GIF/WebP/视频挂件，透明、点击穿透、置顶或沉壁纸层 | ✅ 置顶/壁纸层可选 | ✅ 循环播素材 | ✅ 只播给定素材 | Win/mac/Linux | 不做角色行为，适合挂吉祥物动图与特效 |
 
 ## 3. 按需求快速匹配
-- **要互动陪伴、动作丰富、中文生态好** → VPet。
-- **要把 AI 生成/实拍吉祥物快速变成桌宠、多开一群** → dsh-pet。
+- **需要互动动作、养成机制与中文资源** → VPet。
+- **需要导入自制角色素材并多开** → dsh-pet。
 - **只需要一个透明动画形象挂桌面、不互动** → GifEngine（播 GIF/视频）或 Shimeji 系。
 - **要键鼠同步搞怪效果** → BongoCat。
-- **想自己画 46 帧图集、门槛最低** → Shimeji 系。
+- **使用自绘的 46 帧图集** → Shimeji 系。
 - **要接 AI Agent、做反应联动** → OpenPets。
 
 ## 4. 叠加方案
@@ -43,4 +43,4 @@
 - 不要假设引擎内置新年皮肤、真人萌娃或奶蛙形象；素材一律自备。
 - 真人/儿童形象需确认授权后再做成角色包。
 - 先在目标引擎 Release 页确认当前支持的素材格式与导入方式，再开始拆帧，避免返工。
-- 资源占用：轻量挂件优先 GifEngine/Shimeji；养成型（VPet）常驻内存占用更高。
+- 资源占用：可对比轻量挂件（GifEngine、Shimeji）和养成型桌宠（VPet）在相同条件下的常驻内存占用。

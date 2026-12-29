@@ -2,22 +2,22 @@
 
 ![奶蛙转身、换位、烟花，噜噜后仰摔倒、起身欢笑和羊年红包](newyear2027/preview.gif)
 
-**[看奶蛙演示](newyear2027/Demo.mp4)　｜　[看噜噜提亮版演示](newyear2027/Lulu.mp4)　｜　[下载 Windows 双形态双配乐版](https://github.com/aqian1413/mascot-pet-builder/releases/download/v2027.2.0/MascotPet-2027-DualBGM-Setup.exe)**
+**[看奶蛙演示](newyear2027/Demo.mp4)　｜　[看噜噜提亮版演示](newyear2027/Lulu.mp4)　｜　[下载 Windows 双形态双配乐版](https://github.com/aqian1413/mascot-pet-builder/releases/download/v2027.2.1/MascotPet-2027-Clear-Setup.exe)**
 
 四只小家伙一转身，手里的蜡烛拼成了 **2072**。粉帽和红帽赶紧换位。奶蛙往前一扑，爬起来直接站到第四位。换成噜噜，粉帽往后一倒，扶稳蜡烛再起身，四只一起蹦起来笑。数字终于排成 **2027**，烟花从桌面升起。
 
 右键任意角色，选择 **切换形态 → 奶蛙 / 噜噜**。两种形态共用一个安装包。上方动图是加速节选，两段完整演示均为程序在渐变背景上渲染的 30 秒有声预览，实际桌面背景透明。演示结尾的红包由用户手动触发。
 
-新版已提亮噜噜的开场和剧情画面。右键选择 **切换背景音乐**，即可在两首曲目之间切换。上方安装包链接指向 [v2027.2.0](https://github.com/aqian1413/mascot-pet-builder/releases/tag/v2027.2.0)，仓库目录中的旧版安装包仅含原配乐。
+[查看奶蛙转身预览](newyear2027/Turn.mp4)。本次修复了切回奶蛙重播时画面发白的问题，清除了角色间隙中的暗影，保留了噜噜的提亮效果。右键选择 **切换背景音乐**，即可在两首曲目之间切换。上方安装包链接指向 [v2027.2.1](https://github.com/aqian1413/mascot-pet-builder/releases/tag/v2027.2.1)，仓库目录中的旧版安装包仅含原配乐。
 
 ## 安装部署教程
 
 可直接使用上方的安装包链接，也可将以下步骤交给具备本地文件操作权限的自动化工具执行。
 
-1. 在 Windows 上将 [安装包](https://github.com/aqian1413/mascot-pet-builder/releases/download/v2027.2.0/MascotPet-2027-DualBGM-Setup.exe) 下载到本地。若文件保存在默认下载目录，可在 PowerShell 中运行以下命令。使用其他目录时，请替换文件路径。
+1. 在 Windows 上将 [安装包](https://github.com/aqian1413/mascot-pet-builder/releases/download/v2027.2.1/MascotPet-2027-Clear-Setup.exe) 下载到本地。若文件保存在默认下载目录，可在 PowerShell 中运行以下命令。使用其他目录时，请替换文件路径。
 
    ```powershell
-   Get-FileHash -LiteralPath "$HOME\Downloads\MascotPet-2027-DualBGM-Setup.exe" -Algorithm SHA256
+   Get-FileHash -LiteralPath "$HOME\Downloads\MascotPet-2027-Clear-Setup.exe" -Algorithm SHA256
    ```
 
 2. 将输出中的 `Hash` 与下方校验值逐位核对。若不一致，请停止安装并检查文件来源和版本。
@@ -27,7 +27,7 @@
 安装包 SHA-256
 
 ```text
-3CF45368004D83CD818D5A567ACA6BF3E40CF9C767FADA02FEA5799EFD1E9BAD
+9244EC5292C1FAFA07CC0B373AF8B43AB9BA68436C6A53D78E3B6A1FF2C325A4
 ```
 
 ## 怎么玩

@@ -24,8 +24,8 @@ class Layer:Form {
  }
  protected override bool ShowWithoutActivation {get{return true;}}
  protected override CreateParams CreateParams {get{var v=base.CreateParams;v.ExStyle|=0x8080080|(pass?32:0);return v;}}
- public void PaintAt(Bitmap b,Point pos,int alpha=255){
-  var z=new Point();var size=b.Size;int blend=(1<<24)|(alpha<<16);
+ public void PaintAt(Bitmap b,Point pos){
+  var z=new Point();var size=b.Size;int blend=(1<<24)|(255<<16);
   var dc=CreateCompatibleDC(IntPtr.Zero);var bm=b.GetHbitmap(Color.FromArgb(0));var old=SelectObject(dc,bm);
   bool ok=UpdateLayeredWindow(Handle,IntPtr.Zero,ref pos,ref size,dc,ref z,0,ref blend,2);
   SelectObject(dc,old);DeleteObject(bm);DeleteDC(dc);
@@ -268,7 +268,6 @@ class Pet {
   wish=(wish+1)%wishes.Length;giftAt=clock.Elapsed.TotalSeconds;if(pauseAt<0&&giftAt-paused<End)pauseAt=giftAt;
  }
  static bool isLulu;
- static double changedAt=-1;
  static readonly bool hasLulu=Array.IndexOf(Assembly.GetExecutingAssembly().GetManifestResourceNames(),"Lulu.zip")>=0;
  static void SelectPet(bool lulu){
   if(lulu==isLulu||(lulu&&!hasLulu))return;
@@ -280,7 +279,7 @@ class Pet {
   double oldFire=Fire;
   art.Dispose();art=next;isLulu=lulu;
   if(stage!=null){
-   changedAt=clock.Elapsed.TotalSeconds;
+   double changedAt=clock.Elapsed.TotalSeconds;
    if(changedAt-paused<oldFire)skyAt+=Fire-oldFire;
    if(!stage.Visible&&pauseAt<0&&changedAt-paused>=oldFire+6.92)paused=Math.Min(paused,changedAt-End);
    Tick();
@@ -330,18 +329,17 @@ class Pet {
  }
  static void Tick(){
   double t=clock.Elapsed.TotalSeconds,gift=t-giftAt,fire=t-skyAt;
-  int opacity=isLulu?255:90+(int)(165*Clamp((t-changedAt)/.19));
   bool giving=gift>=0&&gift<5.35,story=t-paused<End&&!giving;if(pauseAt>=0&&!giving){paused+=t-pauseAt;skyAt+=t-pauseAt;pauseAt=-1;story=t-paused<End;}t-=paused;
   if(pauseAt>=0)fire=-1;bool effects=(fire>=0&&fire<6.95)||giving;
   timer.Interval=effects?32:story?33:40;
   if(story){
    foreach(var a in pets)a.Hide();
    using(var b=Story(t,scale))
-    stage.PaintAt(b,new Point(desk.Left+(desk.Width-b.Width)/2,desk.Bottom-b.Height+(int)(30*scale)),opacity);
+    stage.PaintAt(b,new Point(desk.Left+(desk.Width-b.Width)/2,desk.Bottom-b.Height+(int)(30*scale)));
   }else{
    stage.Hide();
    for(int i=0;i<4;i++){
-    using(var b=Friend(i,t,gift,height))pets[i].PaintAt(b,new Point(anchors[i].X-b.Width/2,anchors[i].Y-b.Height),opacity);
+    using(var b=Friend(i,t,gift,height))pets[i].PaintAt(b,new Point(anchors[i].X-b.Width/2,anchors[i].Y-b.Height));
    }
   }
   if(effects){
